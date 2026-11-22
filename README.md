@@ -298,6 +298,17 @@ Other main differences:
 - The energy a RAPL processor reports is divided by how long the cycle actually took, rather than assumed to be exactly one second. On a machine running late, the watts reported are now the watts drawn.
 - A file that cannot be written to, or a ring buffer that cannot be opened, is reported once and the monitoring continues.
 
+## :lock: Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+The Windows binary is built and signed by the [build workflow](.github/workflows/build.yml) of this repository, from its source code only.
+
+- Committers and reviewers: [Adel Noureddine](https://github.com/adelnoureddine)
+- Approvers: [Adel Noureddine](https://github.com/adelnoureddine)
+
+Privacy policy: this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
 ## :bookmark_tabs: Cite this work
 
 To cite our work in a research paper, please cite our paper in the 18th International Conference on Intelligent Environments (IE2022).

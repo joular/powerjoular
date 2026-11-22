@@ -3,7 +3,17 @@ name: Build
 on:
   push:
   pull_request:
+  # Run by hand, it can also have the Windows binary signed by SignPath
   workflow_dispatch:
+    inputs:
+      signing_policy:
+        description: "Sign the Windows binary with SignPath"
+        type: choice
+        options:
+          - none
+          - test-signing
+          - release-signing
+        default: none
 
 permissions:
   contents: read
@@ -297,6 +307,11 @@ jobs:
     name: Windows amd64
     runs-on: windows-latest
 
+    # SignPath fetches the uploaded binary with this job's token, which needs to read the artifacts
+    permissions:
+      actions: read
+      contents: read
+
     steps:
     - name: Checkout
       uses: actions/checkout@v7
@@ -326,10 +341,44 @@ jobs:
         fi
 
     - name: Upload the binary
+      id: upload-unsigned
       uses: actions/upload-artifact@v7
       with:
         name: powerjoular-windows-amd64
         path: bin/powerjoular.exe
+        if-no-files-found: error
+
+    # Signing happens only on a run started by hand, so pushes and pull requests never wait for an approval
+    # SignPath checks the binary's product version against the one given here, taken from alire.toml
+    - name: Read the version
+      if: github.event_name == 'workflow_dispatch' && inputs.signing_policy != 'none'
+      id: version
+      shell: bash
+      run: echo "version=$(sed -n 's/^version *= *"\(.*\)"/\1/p' alire.toml | head -1)" >> "$GITHUB_OUTPUT"
+
+    # The organization ID is the repository variable SIGNPATH_ORGANIZATION_ID, the token of the CI user the secret SIGNPATH_API_TOKEN
+    # release-signing waits for an approval in SignPath, hence the hour
+    - name: Sign with SignPath
+      if: github.event_name == 'workflow_dispatch' && inputs.signing_policy != 'none'
+      uses: signpath/github-action-submit-signing-request@v3
+      with:
+        api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+        organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+        project-slug: powerjoular
+        signing-policy-slug: ${{ inputs.signing_policy }}
+        github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+        wait-for-completion: true
+        wait-for-completion-timeout-in-seconds: 3600
+        output-artifact-directory: signed
+        parameters: |
+          version: ${{ toJSON(steps.version.outputs.version) }}
+
+    - name: Upload the signed binary
+      if: github.event_name == 'workflow_dispatch' && inputs.signing_policy != 'none'
+      uses: actions/upload-artifact@v7
+      with:
+        name: powerjoular-windows-amd64-signed
+        path: signed/powerjoular.exe
         if-no-files-found: error
 
   # FreeBSD, built inside a virtual machine as GitHub has no FreeBSD runners. amd64 only, as RAPL is x86 only
