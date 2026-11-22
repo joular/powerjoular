@@ -9,11 +9,14 @@ project Powerjoular is
     PJ_OS : OS_Platform := CpuLoad.PJ_OS;
 
     -- Portable code is in src, the body of PowerJoular.Platform in src/windows or in src/posix (Linux, macOS and FreeBSD)
+    -- On Windows, src/windows/powerjoular.rc gives the binary its version information, compiled by windres (part of GNAT for Windows)
     case PJ_OS is
         when "windows" =>
             for Source_Dirs use ("src", "src/windows");
+            for Languages use ("Ada", "WinRes");
         when others =>
             for Source_Dirs use ("src", "src/posix");
+            for Languages use ("Ada");
     end case;
 
     -- default: Ada runtime and libgcc static, libc shared (what the released packages use)
@@ -46,7 +49,6 @@ project Powerjoular is
         when others => null;
     end case;
 
-    for Languages use ("Ada");
     for Object_Dir use "obj";
     for Exec_Dir use "bin";
     for Create_Missing_Dirs use "True";
