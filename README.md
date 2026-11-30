@@ -13,6 +13,7 @@ Detailed documentation (including user and reference guides) is available at: [h
 
 - Monitor the power consumption of the CPU and the GPU of PCs and servers
 - Monitor the power consumption of Raspberry Pi and Asus Tinker Board devices
+- Monitor the power consumption of the CPU and the GPU of Nvidia Jetson modules
 - Monitor the power consumption of Macs, Apple Silicon and Intel
 - Monitor the power consumption of one process, or of one application and every process of it
 - Monitor the power consumption from inside a virtual machine
@@ -43,6 +44,7 @@ PowerJoular runs on **Linux, macOS, Windows and FreeBSD**, on PCs, servers, Macs
 |---|---|---|---|
 | CPU | Intel (since Sandy Bridge), AMD (Ryzen, EPYC) | Linux | RAPL through the powercap sysfs |
 | CPU | Intel, AMD | Windows | RAPL through the [Energy Meter Interface](https://learn.microsoft.com/en-us/windows-hardware/drivers/powermeter/energy-meter-interface) (nothing to install), or the RAPL MSR through [PawnIO](https://pawnio.eu) or [Hubblo's RAPL driver](https://github.com/hubblo-org/windows-rapl-driver) |
+| CPU | Nvidia Jetson (JetPack 5 and later) | Linux | INA3221 power monitors: the rail feeding the CPU, shared with the GPU on Orin NX, Orin Nano and Xavier NX |
 | CPU | Raspberry Pi, Asus Tinker Board | Linux | Research-based regression power models |
 | CPU | Apple Silicon (M series), Intel Macs | macOS | powermetrics, installed with macOS |
 | CPU | Intel, AMD | FreeBSD | RAPL through the MSR registers, read with the [cpuctl(4)](https://man.freebsd.org/cgi/man.cgi?query=cpuctl&sektion=4) driver |
@@ -50,6 +52,7 @@ PowerJoular runs on **Linux, macOS, Windows and FreeBSD**, on PCs, servers, Macs
 | GPU | AMD cards | Linux | amdgpu hwmon sysfs |
 | GPU | AMD cards | Windows | ADLX, installed with the AMD driver |
 | GPU | Apple Silicon (M series) | macOS | powermetrics, installed with macOS |
+| GPU | Nvidia Jetson with its own GPU rail (AGX Xavier, AGX Orin, Thor) | Linux | INA3221 power monitors |
 | Whole machine | Any of the above, from inside a virtual machine | Linux, macOS, Windows, FreeBSD | A file the host writes the power to |
 
 On macOS, both chips are read from powermetrics, which reports the power drawn over each cycle. Apple Silicon Macs give their CPU and the GPU built into the same chip. Intel Macs give the CPU only.
@@ -67,7 +70,8 @@ PowerJoular does the energy and CPU usage measuring through two Ada libraries we
 - **Windows**: if using [Energy Meter Interface](https://learn.microsoft.com/en-us/windows-hardware/drivers/powermeter/energy-meter-interface) (EMI), then there is no special privileges or driver needed. Otherwise, we need specific RAPL driver, such as [PawnIO](https://pawnio.eu) or [Hubblo's RAPL driver](https://github.com/hubblo-org/windows-rapl-driver). The easiest way to get a signed version installed is through the [PawnIO](https://pawnio.eu) or the [Scaphandre installer](https://github.com/hubblo-org/scaphandre/releases) for Hubblo's driver.
 - **macOS**: `powermetrics` only runs as the superuser, so run `sudo powerjoular`. Without it, PowerJoular finds no power source and stops. Reading the CPU time of a process belonging to another user also needs root, so `-p` and `-a` on someone else's process need `sudo` too.
 - **FreeBSD**: the RAPL registers are read through the `cpuctl(4)` driver, a module not in the GENERIC kernel: load it with `kldload cpuctl` (or `cpuctl_load="YES"` in `/boot/loader.conf`), then run `sudo powerjoular`, or run it as a member of the `kmem` group.
-- **Raspberry Pi and GPU readings**: no special privileges needed.
+- **Nvidia Jetson**: JetPack 6 and later need no special privileges. JetPack 5 lets only root read the power monitors, so run `sudo powerjoular` there.
+- **Raspberry Pi, and Nvidia and AMD graphic cards**: no special privileges needed.
 
 PowerJoular uses Joular Core, which, on Windows, tries the Energy Meter Interface first, then PawnIO, then Hubblo's driver, keeping the first that answers. Nothing has to be configured for that.
 Setting the `JOULARCORE_WINDOWS_RAPL` environment variable picks one instead of trying them in turn. Valid options: `emi`, `pawnio` or `hubblo`.
@@ -227,6 +231,8 @@ PowerJoular binary runs on the glibc version it was built on or a newer one (but
 | `powerjoular-glibc-2.34`, `powerjoular-glibc-2.34_*.deb`, `powerjoular-glibc-2.34-*.rpm` | x86_64 only | The same, and also RHEL 9, AlmaLinux 9, Rocky 9 and CentOS Stream 9 |
 
 Take the `2.34` build if you are unsure, or if the other version gives you a `version 'GLIBC_2.35' not found`. Both are the exact same program with the only difference being the C library (glibc) they were linked against.
+
+Nvidia Jetson with JetPack 5 runs Ubuntu 20.04, whose glibc (2.31) is older than both: build the [binary with no dependencies at all](#a-binary-with-no-dependencies-at-all) on any aarch64 Linux machine, and copy it to the Jetson. The Nvidia readings it may not get (NVML) give no power on a Jetson anyway.
 
 ## :floppy_disk: Compilation
 

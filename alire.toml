@@ -19,7 +19,7 @@ website = "https://www.noureddine.org/research/joular/powerjoular"
 executables = ["powerjoular"]
 
 [[depends-on]]
-joularcore = "~0.1.0"
+joularcore = "~0.1.1"
 cpuload = "~0.1.0"
 
 [gpr-externals]

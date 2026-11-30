@@ -101,7 +101,7 @@ package body PowerJoular.Platform is
     function Ring_Buffer_Path return String is ("/dev/shm/powerjoular");
 
     function No_Power_Source_Hint return String is
-        (if geteuid = 0 then No_Sensor else "On a PC or a server, reading RAPL needs root: try 'sudo powerjoular'.");
+        (if geteuid = 0 then No_Sensor else "On a PC, a server or a Jetson on JetPack 5, reading the CPU power needs root: try 'sudo powerjoular'.");
 #elsif PJ_MACOS then
     function Ring_Buffer_Path return String is ("/tmp/powerjoular");
 

@@ -35,6 +35,7 @@ package body PowerJoular.Help is
         Put_Line ("PowerJoular is a multi-platform power monitoring tool.");
         Put_Line ("It estimates the power consumption every second of:");
         Put_Line (HT & "- Intel (since Sandy Bridge) and AMD (Ryzen, EPYC) processors, through RAPL");
+        Put_Line (HT & "- Nvidia Jetson modules (JetPack 5 and later), through their power monitors");
         Put_Line (HT & "- Raspberry Pi and Asus Tinker Board processors, through power models");
         Put_Line (HT & "- Macs, through powermetrics: the processor and the graphic card of the chip on Apple Silicon, the processor on Intel");
         Put_Line (HT & "- Nvidia and AMD graphic cards, when the card reports its power");
@@ -42,9 +43,10 @@ package body PowerJoular.Help is
         Put_Line (Rule);
         Put_Line (Title ("Usage:"));
         Put_Line (HT & "powerjoular.exe (on Windows)");
-        Put_Line (HT & "powerjoular (on Raspberry Pi)");
+        Put_Line (HT & "powerjoular (on Raspberry Pi, and on Nvidia Jetson with JetPack 6 and later)");
         Put_Line (HT & "sudo powerjoular (on macOS, as powermetrics needs elevated access)");
         Put_Line (HT & "sudo powerjoular (on Linux, as RAPL needs elevated access. Otherwise give read rights to RAPL energy files)");
+        Put_Line (HT & "sudo powerjoular (on Nvidia Jetson with JetPack 5, as its power monitors need elevated access)");
         Put_Line (HT & "sudo powerjoular (on FreeBSD, as RAPL needs elevated access and the cpuctl module: kldload cpuctl)");
         Put_Line (Rule);
         Put_Line (Title ("Options:"));
