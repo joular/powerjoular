@@ -49,6 +49,11 @@ project Powerjoular is
         when others => null;
     end case;
 
+    -- Joular Core's switch for the Microsoft Store build, which leaves out the external Windows drivers
+    -- Read here rather than from Joular Core's project, so a Joular Core older than the switch still builds the full program
+    type Drivers_Kind is ("True", "False");
+    Windows_Drivers : Drivers_Kind := external ("JOULARCORE_WINDOWS_DRIVERS", "True");
+
     for Object_Dir use "obj";
     for Exec_Dir use "bin";
     for Create_Missing_Dirs use "True";
@@ -60,7 +65,8 @@ project Powerjoular is
 
     package Compiler is
         -- CPU Load's symbols tell the OS apart in src/posix
-        for Switches ("Ada") use ("-O2", "-gnat2012", "-gnatwa") & CpuLoad.Defines & ("-gnateDPJ_ARM=" & Arm);
+        for Switches ("Ada") use ("-O2", "-gnat2012", "-gnatwa") & CpuLoad.Defines
+                                 & ("-gnateDPJ_ARM=" & Arm, "-gnateDPJ_DRIVERS=" & Windows_Drivers);
     end Compiler;
 
     package Binder is

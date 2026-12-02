@@ -293,4 +293,9 @@ package body PowerJoular.Platform is
         Ignored := signal (SIGTSTP, SIG_IGN);
     end Ignore_Suspend;
 
+    --------------------------------------------------
+
+    -- A terminal stays open when its program ends
+    function Owns_Console return Boolean is (False);
+
 end PowerJoular.Platform;

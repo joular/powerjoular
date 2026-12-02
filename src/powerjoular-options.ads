@@ -33,6 +33,9 @@ package PowerJoular.Options is
             -- Show the visual TUI with power data on the whole terminal along with bars and a chart (-i)
             Show_Screen : Boolean := False;
 
+            -- Started with no option in a window of its own (Start menu, Explorer, on Windows): shows the TUI, and waits for Enter on an error
+            Own_Window : Boolean := False;
+
             -- Write the power data to a CSV file
             -- Overwrite keeps only the latest measurement in the file
             Write_CSV : Boolean := False;

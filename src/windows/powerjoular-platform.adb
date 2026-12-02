@@ -122,10 +122,19 @@ package body PowerJoular.Platform is
     function Ring_Buffer_Path return String is
         (Ada.Environment_Variables.Value ("PROGRAMDATA", "C:\ProgramData") & "\powerjoular");
 
+#if PJ_DRIVERS then
     function No_Power_Source_Hint return String is
         ("On Windows, Energy Meter Interface (EMI) was not found or does not measure the processor." & ASCII.LF
          & "Install the PawnIO driver (https://pawnio.eu) and run this from a terminal with administrative rights,"
          & " or Hubblo's RAPL driver, which doesn't require admin rights.");
+#else
+    -- The Microsoft Store build, without the drivers (JOULARCORE_WINDOWS_DRIVERS=False)
+    function No_Power_Source_Hint return String is
+        ("On Windows, Energy Meter Interface (EMI) was not found or does not measure the processor." & ASCII.LF
+         & "This edition reads the processor through EMI only, on Windows 11 with an Intel or AMD processor,"
+         & " and not inside a virtual machine." & ASCII.LF
+         & "More on https://joular.github.io/powerjoular/");
+#end if;
 
     --------------------------------------------------
 
@@ -329,5 +338,26 @@ package body PowerJoular.Platform is
 
     -- Ctrl+Z suspends nothing in a Windows console
     procedure Ignore_Suspend is null;
+
+    --------------------------------------------------
+
+    function GetConsoleProcessList (lpdwProcessList : System.Address; dwProcessCount : unsigned) return unsigned;
+    pragma Import (Stdcall, GetConsoleProcessList, "GetConsoleProcessList");
+
+    function GetConsoleWindow return System.Address;
+    pragma Import (Stdcall, GetConsoleWindow, "GetConsoleWindow");
+
+    STD_INPUT_HANDLE : constant unsigned := 16#FFFF_FFF6#; -- (DWORD) -10
+
+    -- A console made for PowerJoular lists only it; a terminal lists its shell too. Zero: no console at all
+    -- A program starting it in a console with no window (CREATE_NO_WINDOW), or with its input piped, would never send the Enter it waits for
+    function Owns_Console return Boolean is
+        Processes : array (1 .. 2) of unsigned := (others => 0);
+        Mode : aliased unsigned := 0;
+    begin
+        return GetConsoleProcessList (Processes'Address, Processes'Length) = 1
+               and then GetConsoleWindow /= System.Null_Address
+               and then GetConsoleMode (GetStdHandle (STD_INPUT_HANDLE), Mode'Access) /= 0;
+    end Owns_Console;
 
 end PowerJoular.Platform;

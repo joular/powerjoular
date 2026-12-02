@@ -16,6 +16,7 @@ with GNAT.Command_Line; use GNAT.Command_Line;
 with Interfaces;
 
 with PowerJoular.Help;
+with PowerJoular.Platform;
 
 package body PowerJoular.Options is
 
@@ -176,6 +177,13 @@ package body PowerJoular.Options is
         -- With no output asked for, print on the terminal
         if not Config.Write_CSV and then not Config.Write_Ring_Buffer then
             Config.Show_Terminal := True;
+        end if;
+
+        -- Started with nothing from the Start menu or Explorer, in a window of its own: the whole screen view, as -i
+        Config.Own_Window := Ada.Command_Line.Argument_Count = 0 and then Platform.Owns_Console;
+
+        if Config.Own_Window then
+            Config.Show_Screen := True;
         end if;
 
         Result := Run;

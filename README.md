@@ -75,6 +75,7 @@ PowerJoular does the energy and CPU usage measuring through two Ada libraries we
 
 PowerJoular uses Joular Core, which, on Windows, tries the Energy Meter Interface first, then PawnIO, then Hubblo's driver, keeping the first that answers. Nothing has to be configured for that.
 Setting the `JOULARCORE_WINDOWS_RAPL` environment variable picks one instead of trying them in turn. Valid options: `emi`, `pawnio` or `hubblo`.
+The Microsoft Store edition only has the Energy Meter Interface (see [Windows](#windows)).
 
 ## :bulb: Usage
 
@@ -221,6 +222,18 @@ Easy-to-use installation scripts are also available in the `installer` folder:
 Those scripts and the packages are for Linux. On macOS, the build workflow publishes one binary per chip, `powerjoular-macos-arm64` for Apple Silicon and `powerjoular-macos-x86_64` for Intel Macs: take the one of your Mac and copy it where you want it, or build it as described below.
 On FreeBSD, it publishes `powerjoular-freebsd-amd64`, built on FreeBSD 14 so it also runs on FreeBSD 15.
 
+### Windows
+
+PowerJoular comes in two editions on Windows, the same program apart from the drivers:
+
+| Edition | Where to get it | Windows | Processor read through |
+|---|---|---|---|
+| Full | `powerjoular-windows-amd64` on the release page, or `winget install --id Joular.PowerJoular --source winget` | 10 and 11 | The Energy Meter Interface, PawnIO or Hubblo's driver |
+| Microsoft Store | The Microsoft Store, or `winget install PowerJoular --source msstore` | 11 | The Energy Meter Interface only, as the Store takes no driver nor admin rights |
+
+Both make `powerjoular` a command of every terminal; with both installed, the first one found in `PATH` runs.
+Started from the Start menu, or with a double click on `powerjoular.exe`, PowerJoular opens in a window of its own and shows the whole screen view (`-i`). If it finds no power source there, it waits for Enter before the window closes.
+
 ### Which Linux build to use
 
 PowerJoular binary runs on the glibc version it was built on or a newer one (but not an older one), so more than one build is published and every file says which glibc version was used:
@@ -263,6 +276,8 @@ gprbuild -P powerjoular.gpr -aP../joularcore -aP../cpuload -XPJ_OS=windows -p
 ```
 
 Linux, macOS, Windows and FreeBSD are each detected on their own, from the target GPRBuild identifies. A target name it does not know stops the build: set `PJ_OS` then.
+
+The Microsoft Store edition is built with `-XJOULARCORE_WINDOWS_DRIVERS=False` (Joular Core 0.1.1 or newer), which leaves out the PawnIO and Hubblo code. The build workflow packs it as an MSIX from `installer/msix`.
 
 On FreeBSD, use GNAT 15 or newer, which Alire also takes from `PATH`: `pkg install gprbuild gnat15` brings GPRBuild and GNAT 15, whose folder `/usr/local/gnat15/bin` has to be added to `PATH`. GNAT 12, which `pkg install gprbuild` uses, crashes while compiling Joular Core.
 

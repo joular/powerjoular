@@ -63,4 +63,7 @@ package PowerJoular.Platform is
     -- Ignore Ctrl+Z (SIGTSTP on POSIX, nothing on Windows): suspended on the whole screen, the program would leave the shell on it, with no cursor
     procedure Ignore_Suspend;
 
+    -- Whether PowerJoular is alone on a console window it reads the keyboard from, started from the Start menu or Explorer, whose window closes when it ends (Windows). Always False on POSIX
+    function Owns_Console return Boolean;
+
 end PowerJoular.Platform;

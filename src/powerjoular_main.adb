@@ -82,6 +82,20 @@ procedure PowerJoular_Main is
 
     --------------------------------------------------
 
+    -- In its own window (Start menu, Explorer), which closes as PowerJoular ends: leave the message on screen
+    procedure Wait_Before_Closing is
+    begin
+        if Config.Own_Window then
+            Put_Line (Standard_Error, "Press Enter to close.");
+            Skip_Line;
+        end if;
+    exception
+        when others =>
+            null;
+    end Wait_Before_Closing;
+
+    --------------------------------------------------
+
 begin
     Terminal.Enable_Escape_Sequences;
 
@@ -141,6 +155,7 @@ begin
         Put_Line (Standard_Error, "powerjoular: no power source found on this machine.");
         Put_Line (Standard_Error, Platform.No_Power_Source_Hint);
         Shut_Down;
+        Wait_Before_Closing;
         Set_Exit_Status (Failure);
         return;
     end if;
@@ -178,5 +193,6 @@ exception
         Shut_Down;
         Put_Line (Standard_Error, "powerjoular: stopped on an unexpected error.");
         Put_Line (Standard_Error, Ada.Exceptions.Exception_Information (E));
+        Wait_Before_Closing;
         Set_Exit_Status (Failure);
 end PowerJoular_Main;

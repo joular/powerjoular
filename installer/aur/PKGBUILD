@@ -3,7 +3,7 @@ pkgname=powerjoular
 pkgver=2.0.0
 pkgrel=1
 # The release tags of the two libraries, which have to satisfy the constraints of alire.toml
-_joularcore_tag=0.1.0
+_joularcore_tag=0.1.1
 _cpuload_tag=0.1.0
 pkgdesc="Monitor the power consumption of platforms, processes and applications"
 arch=('x86_64' 'aarch64' 'armv7h')

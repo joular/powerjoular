@@ -392,6 +392,67 @@ jobs:
         path: signed/powerjoular.exe
         if-no-files-found: error
 
+  # Windows, 64 bits, for the Microsoft Store: Windows 11, without the PawnIO and Hubblo drivers, as the Store takes no driver nor admin rights
+  # Packed as an MSIX from installer/msix and left unsigned: the Store signs it
+  windows-store:
+    name: Windows amd64 (Microsoft Store)
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Set up Alire
+      uses: alire-project/setup-alire@v6
+
+    - name: Build
+      run: alr --non-interactive build -- -XJOULARCORE_WINDOWS_DRIVERS=False
+
+    - name: Check the binary runs
+      shell: bash
+      run: |
+        ./bin/powerjoular.exe -v
+        ./bin/powerjoular.exe -h > /dev/null
+
+        MANIFEST=$(sed -n 's/^version *= *"\(.*\)"/\1/p' alire.toml | head -1)
+        BINARY=$(./bin/powerjoular.exe -v | tr -d '\r')
+        if [ "$MANIFEST" != "$BINARY" ]; then
+          echo "alire.toml says $MANIFEST but the binary says $BINARY" >&2
+          exit 1
+        fi
+
+    # A Joular Core older than 0.1.1 ignores the switch and keeps the drivers
+    - name: Check the drivers are left out
+      shell: bash
+      run: |
+        if grep -a -q -F -e 'ScaphandreDriver' -e 'Device\PawnIO' bin/powerjoular.exe; then
+          echo "the binary still carries the PawnIO or Hubblo code: it needs Joular Core 0.1.1 or newer" >&2
+          exit 1
+        fi
+
+    # The Store wants four numbers, the last one 0: 2.0.0 becomes 2.0.0.0, and a pre-release such as 2.0.0-rc-1 also 2.0.0.0
+    # So never upload a pre-release's package to Partner Center: it then refuses the release, whose version is not higher
+    # makeappx comes with the Windows SDK of the runner
+    - name: Pack the MSIX
+      shell: pwsh
+      run: |
+        $Version = (Select-String -Path alire.toml -Pattern '^version *= *"(.*)"').Matches[0].Groups[1].Value -replace '-.*', ''
+        New-Item -ItemType Directory -Force msix | Out-Null
+        Copy-Item -Recurse installer/msix/Assets msix/Assets
+        Copy-Item bin/powerjoular.exe msix/
+        (Get-Content installer/msix/AppxManifest.xml) -replace 'Version="0\.0\.0\.0"', "Version=`"$Version.0`"" | Set-Content msix/AppxManifest.xml
+
+        $MakeAppx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+        & $MakeAppx.FullName pack /d msix /p "PowerJoular_$Version.0_x64.msix" /o
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+
+    - name: Upload the package
+      uses: actions/upload-artifact@v7
+      with:
+        name: powerjoular-windows-store-amd64
+        path: PowerJoular_*_x64.msix
+        if-no-files-found: error
+
   # FreeBSD, built inside a virtual machine as GitHub has no FreeBSD runners. amd64 only, as RAPL is x86 only
   #
   # The two libraries are checked out at the releases alire.toml pins and built with GPRBuild, as the virtual machine has no Alire
@@ -416,7 +477,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         repository: joular/joularcore
-        ref: "0.1.0"
+        ref: "0.1.1"
         path: deps/joularcore
 
     # The newest FreeBSD 14, so the binary also runs on FreeBSD 15
