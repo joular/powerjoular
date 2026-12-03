@@ -2,6 +2,10 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue)](https://www.gnu.org/licenses/gpl-3.0)
 [![Ada](https://img.shields.io/badge/Made%20with-Ada-blue)](https://www.adaic.org)
+[![Release](https://img.shields.io/github/v/release/joular/powerjoular)](https://github.com/joular/powerjoular/releases/latest)
+[![winget](https://img.shields.io/badge/winget-Joular.PowerJoular-blue)](#package-installation)
+[![AUR](https://img.shields.io/aur/version/powerjoular)](https://aur.archlinux.org/packages/powerjoular)
+[![Alire](https://img.shields.io/endpoint?url=https://alire.ada.dev/badges/powerjoular.json)](https://alire.ada.dev/crates/powerjoular)
 
 ![PowerJoular Logo](powerjoular.png)
 
@@ -210,17 +214,26 @@ powerjoular -m /shared/vm-power.txt -s watts -t
 
 ## :package: Installation
 
-PowerJoular is one binary that can be copied to any machine of the same architecture and run as it is.
+PowerJoular is one binary that can be copied to any machine of the same architecture and run as it is. The files named below are on the [release page](https://github.com/joular/powerjoular/releases/latest).
 
-Ready-made packages (binaries, RPM and DEB packages) are released in our repository release page and in the build workflow.
+| System | How to install |
+|---|---|
+| Windows 10 and 11 | `winget install --id Joular.PowerJoular --source winget`, or the installer `powerjoular-<version>-setup-windows-amd64.exe`, or `powerjoular.exe` as it is |
+| Windows 11 | The Microsoft Store, or `winget install PowerJoular --source msstore`: the edition without drivers, see [Windows](#windows) |
+| Arch Linux | From the [AUR](https://aur.archlinux.org/packages/powerjoular): `yay -S powerjoular` |
+| Debian, Ubuntu, Raspberry Pi OS (64-bit) | The DEB package in `powerjoular-linux-packages.zip`: `sudo apt install ./powerjoular-glibc-2.35_<version>_amd64.deb` (`_arm64.deb` on a Raspberry Pi) |
+| Fedora, RHEL 9, AlmaLinux 9, Rocky 9 | The RPM package in `powerjoular-linux-packages.zip`: `sudo dnf install ./powerjoular-glibc-2.35-<version>-1.x86_64.rpm` (`glibc-2.34` on RHEL 9 and its rebuilds) |
+| Other Linux distributions, Nvidia Jetson | The binary in `powerjoular-linux-amd64-glibc-2.35.zip` or `powerjoular-linux-aarch64-glibc-2.35.zip`: see [Which Linux build to use](#which-linux-build-to-use) |
+| macOS | The binary in `powerjoular-macos-arm64.zip` (Apple Silicon) or `powerjoular-macos-x86_64.zip` (Intel) |
+| FreeBSD 14 and 15 | The binary in `powerjoular-freebsd-amd64.zip` |
+| Any of them, with [Alire](https://alire.ada.dev) | `alr install powerjoular` builds it and puts it in `~/.alire/bin` |
 
-Easy-to-use installation scripts are also available in the `installer` folder:
+The DEB and RPM packages, and the AUR package, also install the [systemd service](#hourglass-systemd-service-linux-only).
+
+To build and install from a clone instead, two scripts are in the `installer` folder, for Linux:
 
 - `installer/bash-installer/build-install.sh`: builds the program and installs the binary in `/usr/bin` along with the systemd service.
 - `installer/bash-installer/uninstall.sh`: removes both again.
-
-Those scripts and the packages are for Linux. On macOS, the build workflow publishes one binary per chip, `powerjoular-macos-arm64` for Apple Silicon and `powerjoular-macos-x86_64` for Intel Macs: take the one of your Mac and copy it where you want it, or build it as described below.
-On FreeBSD, it publishes `powerjoular-freebsd-amd64`, built on FreeBSD 14 so it also runs on FreeBSD 15.
 
 ### Windows
 
