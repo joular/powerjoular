@@ -39,13 +39,23 @@ fi
 %{_unitdir}/%{name}.service
 
 %changelog
-* Wed Sep 30 2026 Adel Noureddine <adel.noureddine@outlook.com> - 2.0.0-1
-- Measure through the Joular Core and CPU Load libraries
-- Add Windows, macOS and FreeBSD support
+* Thu Dec 03 2026 Adel Noureddine <adel.noureddine@outlook.com> - 2.0.0-1
+- Rebuilt using the Joular Core and CPU Load libraries
+- Add Windows, macOS and FreeBSD support, in addition to Linux
+- Read AMD graphic cards, and Nvidia graphic cards through NVML
+- Add Nvidia Jetson support (JetPack 5 and later)
+- Add a full-screen terminal view with bars and a live chart (-i)
 - Add the shared memory ring buffer export (-r)
-- Remove the experimental -k option
-- Remove the -l option: the polynomial power models are now the only ones used
-- The systemd service writes to /run/powerjoular/powerjoular-service.csv instead of /tmp, and runs with reduced privileges
+- Compute the watts from the real length of each cycle
+- Show n/a once a monitored process ends (-p)
+- Wait for an application that has not started yet (-a)
+- Never write CSV files through symbolic links, -o replaces its file in one step
+- Report write errors once and keep monitoring
+- Rename the CSV columns (Timestamp, CPU Usage) and write 4 decimals
+- Name the process file power-144.csv instead of power.csv-144.csv
+- Remove the -k, -l (the polynomial power models are now the only ones used) and -c options
+- The systemd service writes to /run/powerjoular/powerjoular-service.csv
+  instead of /tmp, and runs with reduced privileges
 - The systemd service is installed in /usr/lib/systemd/system
 * Fri Sep 19 2025 Adel Noureddine <adel.noureddine@parisnanterre.fr> - 1.1.1-1
 - Fix Incorrect CPU power value after specific domain wrapping.

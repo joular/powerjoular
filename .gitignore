@@ -20,3 +20,5 @@ arch_source_packages/
 # Editor and OS files
 .vscode/
 .DS_Store
+
+.als-alire

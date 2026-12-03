@@ -67,7 +67,7 @@ PowerJoular does the energy and CPU usage measuring through two Ada libraries we
 ### Required privileges
 
 - **Linux, PC or server**: reading RAPL files needs elevated privileges on the recent kernels (5.10 and newer), so run `sudo powerjoular`, or give read rights to the files. See [this issue](https://github.com/joular/powerjoular/issues/1).
-- **Windows**: if using [Energy Meter Interface](https://learn.microsoft.com/en-us/windows-hardware/drivers/powermeter/energy-meter-interface) (EMI), then there is no special privileges or driver needed. Otherwise, we need specific RAPL driver, such as [PawnIO](https://pawnio.eu) or [Hubblo's RAPL driver](https://github.com/hubblo-org/windows-rapl-driver). The easiest way to get a signed version installed is through the [PawnIO](https://pawnio.eu) or the [Scaphandre installer](https://github.com/hubblo-org/scaphandre/releases) for Hubblo's driver.
+- **Windows**: if using [Energy Meter Interface](https://learn.microsoft.com/en-us/windows-hardware/drivers/powermeter/energy-meter-interface) (EMI), no special privileges or driver are needed. Otherwise, a RAPL driver is needed, such as [PawnIO](https://pawnio.eu) or [Hubblo's RAPL driver](https://github.com/hubblo-org/windows-rapl-driver). The easiest way to get a signed version installed is the [PawnIO installer](https://pawnio.eu), or the [Scaphandre installer](https://github.com/hubblo-org/scaphandre/releases) for Hubblo's driver.
 - **macOS**: `powermetrics` only runs as the superuser, so run `sudo powerjoular`. Without it, PowerJoular finds no power source and stops. Reading the CPU time of a process belonging to another user also needs root, so `-p` and `-a` on someone else's process need `sudo` too.
 - **FreeBSD**: the RAPL registers are read through the `cpuctl(4)` driver, a module not in the GENERIC kernel: load it with `kldload cpuctl` (or `cpuctl_load="YES"` in `/boot/loader.conf`), then run `sudo powerjoular`, or run it as a member of the `kmem` group.
 - **Nvidia Jetson**: JetPack 6 and later need no special privileges. JetPack 5 lets only root read the power monitors, so run `sudo powerjoular` there.
@@ -311,7 +311,7 @@ Version 2 does the measuring using the [Joular Core](https://github.com/joular/j
 - **New**: `-r` writes the power data to a shared memory ring buffer.
 - **New**: `-i` shows the visual TUI with power data on the whole terminal along with bars and a chart.
 - **Removed**: `-k`, which measured a process from its threads. It was experimental, and the process readings no longer need it.
-- **Removed**: `-l`, which picked the linear power models of the single-board computers, has been removed. The default and only models used now are the polynomial models, which are much more accurate and their overhead is minimal.
+- **Removed**: `-l`, which picked the linear power models of the single-board computers. The polynomial models are now the only ones used: they are much more accurate, and their overhead is minimal.
 - **Removed**: `-c`, which wrote the timestamps with milliseconds. Timestamps are whole seconds.
 
 Other main differences:
@@ -320,17 +320,6 @@ Other main differences:
 - The CSV file of a monitored process or application is named `power-144.csv` for `power.csv`, instead of `power.csv-144.csv`.
 - The energy a RAPL processor reports is divided by how long the cycle actually took, rather than assumed to be exactly one second. On a machine running late, the watts reported are now the watts drawn.
 - A file that cannot be written to, or a ring buffer that cannot be opened, is reported once and the monitoring continues.
-
-## :lock: Code signing policy
-
-Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-The Windows binary is built and signed by the [build workflow](.github/workflows/build.yml) of this repository, from its source code only.
-
-- Committers and reviewers: [Adel Noureddine](https://github.com/adelnoureddine)
-- Approvers: [Adel Noureddine](https://github.com/adelnoureddine)
-
-Privacy policy: this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
 ## :bookmark_tabs: Cite this work
 
