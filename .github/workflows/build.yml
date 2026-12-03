@@ -359,6 +359,76 @@ jobs:
         path: bin/powerjoular.exe
         if-no-files-found: error
 
+    # The installer, from installer/inno, packs the binary above, unsigned
+    # Once SignPath signs, it has to be built from signed/powerjoular.exe instead, and be signed in turn
+    # Inno Setup is not on every Windows runner image, so it is installed here; ISCC is looked for, as Inno Setup 6 and 7 install to different folders
+    - name: Install Inno Setup
+      run: choco install innosetup --no-progress -y
+
+    - name: Build the installer
+      shell: pwsh
+      run: |
+        $Version = (Select-String -Path alire.toml -Pattern '^version *= *"(.*)"').Matches[0].Groups[1].Value
+        $Iscc = Get-ChildItem "$env:ProgramFiles\Inno Setup *\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $Iscc) {
+          Write-Error "ISCC.exe not found: Inno Setup did not install"
+          exit 1
+        }
+        & $Iscc.FullName "/DAppVersion=$Version" installer\inno\powerjoular.iss
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+
+    # Installed and uninstalled silently for the current user, then for all users (the runner is an administrator):
+    # the binary has to run from the install folder, which has to be in PATH, and both have to go away on uninstall
+    - name: Check the installer
+      shell: pwsh
+      run: |
+        $Version = (Select-String -Path alire.toml -Pattern '^version *= *"(.*)"').Matches[0].Groups[1].Value
+        $Setup = "bin\powerjoular-$Version-setup-windows-amd64.exe"
+        $Quiet = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+
+        $Modes = @(
+          @{ Switch = '/CURRENTUSER'; Folder = "$env:LOCALAPPDATA\Programs\PowerJoular"; Key = 'HKCU:\Environment' },
+          @{ Switch = '/ALLUSERS'; Folder = "$env:ProgramFiles\PowerJoular"; Key = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment' }
+        )
+
+        function Get-PathEntries ($Key) {
+          (Get-Item $Key).GetValue('Path', '', 'DoNotExpandEnvironmentNames') -split ';'
+        }
+
+        foreach ($Mode in $Modes) {
+          Write-Output "== $($Mode.Switch)"
+
+          Start-Process -Wait -FilePath $Setup -ArgumentList ($Quiet + $Mode.Switch)
+          $Installed = & "$($Mode.Folder)\powerjoular.exe" -v
+          if ($Installed -ne $Version) {
+            Write-Error "the installed binary says '$Installed', not $Version"
+            exit 1
+          }
+          if ((Get-PathEntries $Mode.Key) -notcontains $Mode.Folder) {
+            Write-Error "$($Mode.Folder) is not in the PATH of $($Mode.Key)"
+            exit 1
+          }
+
+          # The uninstaller hands over to a copy of itself, so wait until the folder is gone
+          Start-Process -Wait -FilePath "$($Mode.Folder)\unins000.exe" -ArgumentList $Quiet
+          for ($i = 0; ($i -lt 30) -and (Test-Path "$($Mode.Folder)\powerjoular.exe"); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path "$($Mode.Folder)\powerjoular.exe") {
+            Write-Error "the uninstaller left $($Mode.Folder)\powerjoular.exe"
+            exit 1
+          }
+          if ((Get-PathEntries $Mode.Key) -contains $Mode.Folder) {
+            Write-Error "the uninstaller left $($Mode.Folder) in the PATH of $($Mode.Key)"
+            exit 1
+          }
+        }
+
+    - name: Upload the installer
+      uses: actions/upload-artifact@v7
+      with:
+        name: powerjoular-windows-installer-amd64
+        path: bin/powerjoular-*-setup-windows-amd64.exe
+        if-no-files-found: error
+
     # Signing happens only on a run started by hand, so pushes and pull requests never wait for an approval
     # SignPath checks the binary's product version against the one given here, taken from alire.toml
     - name: Read the version

@@ -228,10 +228,10 @@ PowerJoular comes in two editions on Windows, the same program apart from the dr
 
 | Edition | Where to get it | Windows | Processor read through |
 |---|---|---|---|
-| Full | `powerjoular-windows-amd64` on the release page, or `winget install --id Joular.PowerJoular --source winget` | 10 and 11 | The Energy Meter Interface, PawnIO or Hubblo's driver |
+| Full | The installer (`powerjoular-<version>-setup-windows-amd64.exe`), `powerjoular.exe` or `powerjoular-windows-amd64.zip` on the release page, or `winget install --id Joular.PowerJoular --source winget` | 10 and 11 | The Energy Meter Interface, PawnIO or Hubblo's driver |
 | Microsoft Store | The Microsoft Store, or `winget install PowerJoular --source msstore` | 11 | The Energy Meter Interface only, as the Store takes no driver nor admin rights |
 
-Both make `powerjoular` a command of every terminal; with both installed, the first one found in `PATH` runs.
+Both editions make `powerjoular` a command of every terminal; with both installed, the first one found in `PATH` runs.
 Started from the Start menu, or with a double click on `powerjoular.exe`, PowerJoular opens in a window of its own and shows the whole screen view (`-i`). If it finds no power source there, it waits for Enter before the window closes.
 
 ### Which Linux build to use
@@ -278,6 +278,8 @@ gprbuild -P powerjoular.gpr -aP../joularcore -aP../cpuload -XPJ_OS=windows -p
 Linux, macOS, Windows and FreeBSD are each detected on their own, from the target GPRBuild identifies. A target name it does not know stops the build: set `PJ_OS` then.
 
 The Microsoft Store edition is built with `-XJOULARCORE_WINDOWS_DRIVERS=False` (Joular Core 0.1.1 or newer), which leaves out the PawnIO and Hubblo code. The build workflow packs it as an MSIX from `installer/msix`.
+
+The Windows installer is made from `installer/inno/powerjoular.iss` with [Inno Setup](https://jrsoftware.org/isinfo.php) 6.5.2 or newer, after the build, from the repository's root: `iscc /DAppVersion=2.0.0 installer\inno\powerjoular.iss` writes `bin\powerjoular-2.0.0-setup-windows-amd64.exe`.
 
 On FreeBSD, use GNAT 15 or newer, which Alire also takes from `PATH`: `pkg install gprbuild gnat15` brings GPRBuild and GNAT 15, whose folder `/usr/local/gnat15/bin` has to be added to `PATH`. GNAT 12, which `pkg install gprbuild` uses, crashes while compiling Joular Core.
 
