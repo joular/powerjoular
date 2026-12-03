@@ -3,15 +3,22 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue)](https://www.gnu.org/licenses/gpl-3.0)
 [![Ada](https://img.shields.io/badge/Made%20with-Ada-blue)](https://www.adaic.org)
 [![Release](https://img.shields.io/github/v/release/joular/powerjoular)](https://github.com/joular/powerjoular/releases/latest)
-[![winget](https://img.shields.io/badge/winget-Joular.PowerJoular-blue)](#package-installation)
-[![AUR](https://img.shields.io/aur/version/powerjoular)](https://aur.archlinux.org/packages/powerjoular)
-[![Alire](https://img.shields.io/endpoint?url=https://alire.ada.dev/badges/powerjoular.json)](https://alire.ada.dev/crates/powerjoular)
 
 ![PowerJoular Logo](powerjoular.png)
 
 PowerJoular is a command line tool that monitors, in real time, the power consumption of hardware components, processes and software, on Windows, Linux, macOS and FreeBSD.
 
 Detailed documentation (including user and reference guides) is available at: [https://joular.github.io/powerjoular/](https://joular.github.io/powerjoular/).
+
+## :arrow_down: Download
+
+| Windows | Linux | macOS | FreeBSD | Any of them |
+|:---:|:---:|:---:|:---:|:---:|
+| <a href="https://apps.microsoft.com/detail/9NN1F124M8GJ?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" width="140"/></a> | [![AUR](https://img.shields.io/aur/version/powerjoular?logo=archlinux&label=AUR)](https://aur.archlinux.org/packages/powerjoular) | | | [![Alire](https://img.shields.io/endpoint?url=https://alire.ada.dev/badges/powerjoular.json)](https://alire.ada.dev/crates/powerjoular) |
+| `winget install Joular.PowerJoular` | `yay -S powerjoular` | | | `alr install powerjoular` |
+| [Installer](https://github.com/joular/powerjoular/releases/latest) · [.exe](https://github.com/joular/powerjoular/releases/latest/download/powerjoular.exe) · [.zip](https://github.com/joular/powerjoular/releases/latest/download/powerjoular-windows-amd64.zip) | [DEB and RPM](https://github.com/joular/powerjoular/releases/latest/download/powerjoular-linux-packages.zip) · [x86_64](https://github.com/joular/powerjoular/releases/latest/download/powerjoular-linux-amd64-glibc-2.35.zip) · [ARM64](https://github.com/joular/powerjoular/releases/latest/download/powerjoular-linux-aarch64-glibc-2.35.zip) | [Apple Silicon](https://github.com/joular/powerjoular/releases/latest/download/powerjoular-macos-arm64.zip) · [Intel](https://github.com/joular/powerjoular/releases/latest/download/powerjoular-macos-x86_64.zip) | [x86_64](https://github.com/joular/powerjoular/releases/latest/download/powerjoular-freebsd-amd64.zip) | |
+
+Which file to take, and the other ways to install it: see [Installation](#package-installation).
 
 ## :rocket: Features
 
@@ -219,7 +226,7 @@ PowerJoular is one binary that can be copied to any machine of the same architec
 | System | How to install |
 |---|---|
 | Windows 10 and 11 | `winget install --id Joular.PowerJoular --source winget`, or the installer `powerjoular-<version>-setup-windows-amd64.exe`, or `powerjoular.exe` as it is |
-| Windows 11 | The Microsoft Store, or `winget install PowerJoular --source msstore`: the edition without drivers, see [Windows](#windows) |
+| Windows 11 | [The Microsoft Store](https://apps.microsoft.com/detail/9NN1F124M8GJ), or `winget install --id 9NN1F124M8GJ --source msstore`: the edition without drivers, see [Windows](#windows) |
 | Arch Linux | From the [AUR](https://aur.archlinux.org/packages/powerjoular): `yay -S powerjoular` |
 | Debian, Ubuntu, Raspberry Pi OS (64-bit) | The DEB package in `powerjoular-linux-packages.zip`: `sudo apt install ./powerjoular-glibc-2.35_<version>_amd64.deb` (`_arm64.deb` on a Raspberry Pi) |
 | Fedora, RHEL 9, AlmaLinux 9, Rocky 9 | The RPM package in `powerjoular-linux-packages.zip`: `sudo dnf install ./powerjoular-glibc-2.35-<version>-1.x86_64.rpm` (`glibc-2.34` on RHEL 9 and its rebuilds) |
@@ -242,7 +249,7 @@ PowerJoular comes in two editions on Windows, the same program apart from the dr
 | Edition | Where to get it | Windows | Processor read through |
 |---|---|---|---|
 | Full | The installer (`powerjoular-<version>-setup-windows-amd64.exe`), `powerjoular.exe` or `powerjoular-windows-amd64.zip` on the release page, or `winget install --id Joular.PowerJoular --source winget` | 10 and 11 | The Energy Meter Interface, PawnIO or Hubblo's driver |
-| Microsoft Store | The Microsoft Store, or `winget install PowerJoular --source msstore` | 11 | The Energy Meter Interface only, as the Store takes no driver nor admin rights |
+| Microsoft Store | [The Microsoft Store](https://apps.microsoft.com/detail/9NN1F124M8GJ), or `winget install --id 9NN1F124M8GJ --source msstore` | 11 | The Energy Meter Interface only, as the Store takes no driver nor admin rights |
 
 Both editions make `powerjoular` a command of every terminal; with both installed, the first one found in `PATH` runs.
 Started from the Start menu, or with a double click on `powerjoular.exe`, PowerJoular opens in a window of its own and shows the whole screen view (`-i`). If it finds no power source there, it waits for Enter before the window closes.
