@@ -11,10 +11,10 @@ NestedInstallerFiles:
   PortableCommandAlias: powerjoular
 Commands:
 - powerjoular
-ReleaseDate: DATE-OF-THE-2.0.0-RELEASE
+ReleaseDate: 2026-12-03
 Installers:
 - Architecture: x64
   InstallerUrl: https://github.com/joular/powerjoular/releases/download/2.0.0/powerjoular-windows-amd64.zip
-  InstallerSha256: SHA256-OF-THE-2.0.0-ZIP
+  InstallerSha256: 799503F66575069CF4E2EC22474FC92B99591F9EECA7016C29AEC2F3666AA63D
 ManifestType: installer
 ManifestVersion: 1.10.0
