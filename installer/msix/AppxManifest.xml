@@ -13,8 +13,8 @@
   IgnorableNamespaces="uap uap5 uap10 rescap">
 
   <Identity
-    Name="PowerJoular"
-    Publisher="CN=00000000-0000-0000-0000-000000000000"
+    Name="AdelNoureddine.PowerJoular"
+    Publisher="CN=D2432439-41E2-4E77-8058-96E110389FF6"
     Version="0.0.0.0"
     ProcessorArchitecture="x64" />
 
