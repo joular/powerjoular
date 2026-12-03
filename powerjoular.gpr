@@ -1,12 +1,81 @@
+with "joularcore.gpr";
+with "cpuload.gpr";
+
 project Powerjoular is
+
+    -- Built for the same OS as CPU Load, so the program and its libraries always agree
+    -- Override with: gprbuild -XPJ_OS=windows
+    type OS_Platform is ("linux", "windows", "macos", "freebsd");
+    PJ_OS : OS_Platform := CpuLoad.PJ_OS;
+
+    -- Portable code is in src, the body of PowerJoular.Platform in src/windows or in src/posix (Linux, macOS and FreeBSD)
+    -- On Windows, src/windows/powerjoular.rc gives the binary its version information, compiled by windres (part of GNAT for Windows)
+    case PJ_OS is
+        when "windows" =>
+            for Source_Dirs use ("src", "src/windows");
+            for Languages use ("Ada", "WinRes");
+        when others =>
+            for Source_Dirs use ("src", "src/posix");
+            for Languages use ("Ada");
+    end case;
+
+    -- default: Ada runtime and libgcc static, libc shared (what the released packages use)
+    -- full: fully static; the Nvidia readings (dlopen of NVML) then work only with the glibc it was built with, if at all
+    -- macOS has no static libc, so full does nothing there
+    type Linking_Kind is ("default", "full");
+    Linking : Linking_Kind := external ("POWERJOULAR_LINKING", "default");
+
+    Link_Switches := ("-static-libgcc");
+
+    case Linking is
+        when "default" =>
+            null;
+        when "full" =>
+            case PJ_OS is
+                when "macos" =>
+                    null;
+                when others =>
+                    Link_Switches := ("-static");
+            end case;
+    end case;
+
+    -- Linux numbers some flags of open differently on ARM (O_NOFOLLOW, see src/posix)
+    -- aarch64-linux-gnu is what the gprbuild of Debian 12 and Ubuntu 22.04 reports
+    -- The last name is Arch Linux ARM's (armv7h), which gprconfig leaves as it is
+    Arm := "False";
+    Host_Target := project'Target;
+    case Host_Target is
+        when "aarch64-linux" | "aarch64-linux-gnu" | "arm-linux" | "armhf-linux" | "armv7l-unknown-linux-gnueabihf" => Arm := "True";
+        when others => null;
+    end case;
+
+    -- Joular Core's switch for the Microsoft Store build, which leaves out the external Windows drivers
+    -- Read here rather than from Joular Core's project, so a Joular Core older than the switch still builds the full program
+    type Drivers_Kind is ("True", "False");
+    Windows_Drivers : Drivers_Kind := external ("JOULARCORE_WINDOWS_DRIVERS", "True");
+
+    for Object_Dir use "obj";
+    for Exec_Dir use "bin";
+    for Create_Missing_Dirs use "True";
+    for Main use ("powerjoular_main.adb");
+
+    package Builder is
+        for Executable ("powerjoular_main.adb") use "powerjoular";
+    end Builder;
+
+    package Compiler is
+        -- CPU Load's symbols tell the OS apart in src/posix
+        for Switches ("Ada") use ("-O2", "-gnat2012", "-gnatwa") & CpuLoad.Defines
+                                 & ("-gnateDPJ_ARM=" & Arm, "-gnateDPJ_DRIVERS=" & Windows_Drivers);
+    end Compiler;
+
     package Binder is
+        -- Carry the Ada runtime inside the binary, so it runs on a machine that has no GNAT installed
         for Switches ("Ada") use ("-static");
     end Binder;
-    package Compiler is
-	    for Switches ("Ada") use ("-O3");
-    end Compiler;
-    for Create_Missing_Dirs use "True";
-    for Source_Dirs use ("src");
-    for Object_Dir use "obj";
-    for Main use ("powerjoular.adb");
+
+    package Linker is
+        for Switches ("Ada") use Link_Switches;
+    end Linker;
+
 end Powerjoular;

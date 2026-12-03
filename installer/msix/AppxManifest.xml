@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSIX package of PowerJoular for the Microsoft Store, which signs it: Windows 11, built without the PawnIO and Hubblo drivers
+  The build workflow (windows-store job) writes the version from alire.toml, and packs this folder with powerjoular.exe
+  Name, Publisher and PublisherDisplayName are the ones Partner Center gives, on the product identity page
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap5 uap10 rescap">
+
+  <Identity
+    Name="AdelNoureddine.PowerJoular"
+    Publisher="CN=D2432439-41E2-4E77-8058-96E110389FF6"
+    Version="0.0.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>PowerJoular</DisplayName>
+    <PublisherDisplayName>Adel Noureddine</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <!-- The Start entry starts it with no argument in its own window, where it shows the whole screen view (-i) -->
+  <!-- The alias makes powerjoular a command of every terminal -->
+  <Applications>
+    <Application
+      Id="PowerJoular"
+      Executable="powerjoular.exe"
+      uap10:RuntimeBehavior="packagedClassicApp"
+      uap10:TrustLevel="mediumIL"
+      uap10:Subsystem="console"
+      uap10:SupportsMultipleInstances="true">
+
+      <uap:VisualElements
+        DisplayName="PowerJoular"
+        Description="Monitor the power consumption of the CPU, GPU, a process or an application"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+
+      <Extensions>
+        <uap5:Extension Category="windows.appExecutionAlias">
+          <uap5:AppExecutionAlias uap10:Subsystem="console">
+            <uap5:ExecutionAlias Alias="powerjoular.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <!-- A process of the signed-in user, outside any app container: it reads the Energy Meter Interface and the CPU time of processes -->
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+
+</Package>

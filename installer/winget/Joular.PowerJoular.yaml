@@ -1,0 +1,11 @@
+# winget manifest of the full Windows build (the zip of the GitHub release), in three files: this one, the installer and the en-US locale
+# Local test: winget settings --enable LocalManifestFiles (once, as admin), then: winget install --manifest installer\winget
+# For winget-pkgs, the three files go to manifests/j/Joular/PowerJoular/<version>/ of a fork
+# Once the release is published, fill InstallerSha256 (the zip's digest: gh release view 2.0.0 --json assets) and ReleaseDate in the installer file
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.10.0.schema.json
+
+PackageIdentifier: Joular.PowerJoular
+PackageVersion: 2.0.0
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.10.0

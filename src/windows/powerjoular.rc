@@ -1,0 +1,35 @@
+// Icon of powerjoular.exe, the one of the Microsoft Store package: Explorer, the taskbar, the Start menu entry of the installer
+// and Settings, Apps all show it. Made from installer/msix/powerjoular-logo.png, in 16 to 256 pixels
+1 ICON "powerjoular.ico"
+
+// Version information of powerjoular.exe, shown in its Properties, Details tab
+// SignPath checks ProductName and ProductVersion before signing, and the build workflow checks them against alire.toml:
+// give a new version to the four version lines below as well
+
+1 VERSIONINFO
+FILEVERSION     2,0,0,0
+PRODUCTVERSION  2,0,0,0
+FILEFLAGSMASK   0x3F
+FILEFLAGS       0x0
+FILEOS          0x40004
+FILETYPE        0x1
+FILESUBTYPE     0x0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "PowerJoular, power consumption monitoring"
+            VALUE "FileVersion", "2.0.0"
+            VALUE "InternalName", "powerjoular"
+            VALUE "LegalCopyright", "Copyright (c) 2020-2026, Adel Noureddine. GPL-3.0-only"
+            VALUE "OriginalFilename", "powerjoular.exe"
+            VALUE "ProductName", "PowerJoular"
+            VALUE "ProductVersion", "2.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
