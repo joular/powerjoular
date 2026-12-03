@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+  Poster art (9:16, #poster) and box art (1:1, #box) of the Microsoft Store listing, drawn around powerjoular-logo.svg
+  Rendered by Edge without a window, at the exact sizes Partner Center asks for, from the repository's root, for example:
+    msedge --headless --hide-scrollbars --user-data-dir=%TEMP%\pj-edge --force-device-scale-factor=2 --window-size=720,1080
+           --screenshot=installer\msix\store\poster-1440x2160.png file:///<repository>/installer/msix/store/store-art.html#poster
+  Scale factor 1 gives 720 x 1080; for the box art, --window-size=1080,1080 and #box, factor 1 or 2 for 1080 or 2160
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PowerJoular Store art</title>
+<style>
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% var(--glow-y), rgba(255, 120, 0, 0.30), rgba(255, 120, 0, 0) 70%),
+      radial-gradient(ellipse 90% 70% at 50% 40%, #1A2560 0%, #0C1233 55%, #070A1C 100%);
+    font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    color: #FFFFFF;
+  }
+  .logo { position: absolute; left: 50%; transform: translateX(-50%); top: var(--logo-top); width: var(--logo-size); height: var(--logo-size); }
+  .name {
+    position: absolute; left: 0; right: 0; top: var(--name-top); text-align: center;
+    font-size: var(--name-size); font-weight: 700; letter-spacing: -0.015em; line-height: 1;
+  }
+  .name span { color: #FFAC33; margin-left: -0.035em; }
+  .bars { position: absolute; left: 7%; right: 7%; bottom: var(--bars-bottom); height: var(--bars-height); display: flex; align-items: flex-end; gap: var(--bar-gap); }
+  .bars i { flex: 1; border-radius: 0.4vw 0.4vw 0 0; background: linear-gradient(to top, rgba(232, 48, 0, 0.05), rgba(247, 96, 0, 0.75) 45%, #FEA828); }
+
+  body.poster { --glow-y: 36%; --logo-top: 17vh; --logo-size: 68vw; --name-top: 66vh; --name-size: 12.6vw; --bars-bottom: 6vh; --bars-height: 14vh; --bar-gap: 0.9vw; }
+  body.box    { --glow-y: 40%; --logo-top: 12vh; --logo-size: 52vw; --name-top: 70vh; --name-size: 10.4vw; --bars-bottom: 5vh; --bars-height: 11vh; --bar-gap: 0.6vw; }
+</style>
+</head>
+<body>
+<img class="logo" src="../powerjoular-logo.svg" alt="">
+<div class="name">Power<span>Joular</span></div>
+<div class="bars"></div>
+<script>
+  // #poster or #box picks the layout; the bars are a fixed power curve, like the chart of the full screen view
+  document.body.className = location.hash === '#box' ? 'box' : 'poster';
+  const heights = [22, 26, 24, 31, 38, 35, 44, 52, 47, 58, 66, 61, 72, 85, 78, 92, 100, 88, 74, 69, 57, 63, 49, 41, 46, 36, 30, 33, 27, 24];
+  const bars = document.querySelector('.bars');
+  for (const h of heights) {
+    const bar = document.createElement('i');
+    bar.style.height = h + '%';
+    bars.appendChild(bar);
+  }
+</script>
+</body>
+</html>
