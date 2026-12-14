@@ -1,7 +1,7 @@
 # Maintainer: Adel Noureddine <adel.noureddine@outlook.com>
 pkgname=powerjoular
 pkgver=2.0.0
-pkgrel=1
+pkgrel=2
 # The release tags of the two libraries, which have to satisfy the constraints of alire.toml
 _joularcore_tag=0.1.1
 _cpuload_tag=0.1.0
@@ -10,7 +10,13 @@ arch=('x86_64' 'aarch64' 'armv7h')
 url="https://github.com/joular/powerjoular"
 license=('GPL-3.0-only')
 depends=('glibc')
-makedepends=('gcc-ada' 'gprbuild' 'git')
+# Build with the static gprbuild-bootstrap instead of the regular gprbuild
+# package. On a clean Arch system there is no valid build order for the
+# regular packages: xmlada needs gprbuild to build, while the gprbuild
+# package needs xmlada and itself. gprbuild-bootstrap only needs gcc-ada
+# and provides gprbuild, which breaks the cycle and lets a clean
+# yay -S powerjoular run succeed.
+makedepends=('gcc-ada' 'gprbuild-bootstrap' 'git')
 
 source=("$pkgname::git+$url.git#tag=$pkgver"
         "joularcore::git+https://github.com/joular/joularcore.git#tag=$_joularcore_tag"
